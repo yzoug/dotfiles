@@ -13,7 +13,7 @@ set $right l
 set $term alacritty
 # Your preferred application launcher
 # rofi config from sameemul-haque dotfiles
-set $menu ~/.config/rofi/launchers/launcher.sh | xargs swaymsg exec --
+set $menu vicinae toggle
 
 ## Output configuration
 # default wallpapers in /usr/share/backgrounds/sway/
@@ -286,5 +286,8 @@ exec_always autotiling
 # Save clipboard history with cliphist
 # I no longer want this, but could in the future
 #exec_always wl-paste --watch cliphist store
+
+# Start vicinae, my menu
+exec vicinae server
 
 include /etc/sway/config.d/*
