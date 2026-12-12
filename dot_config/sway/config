@@ -290,4 +290,7 @@ exec_always autotiling
 # Start vicinae, my menu
 exec vicinae server
 
+# Start dunst for notifications
+exec dunst
+
 include /etc/sway/config.d/*
