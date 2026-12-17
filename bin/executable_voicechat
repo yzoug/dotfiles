@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+
+BASE_URL=http://localhost:13305/v1
+TEMP_INPUT=$(mktemp -t voicechat_input_XXXXXXXX.wav)
+TEMP_OUTPUT=$(mktemp -t voicechat_output_XXXXXXXX.wav)
+TEMP_PROMPT=$(mktemp -t voicechat_prompt_XXXXXXXX.json)
+
+STT_MODEL_NAME=whisper-v3-turbo-FLM
+BRAIN_MODEL_NAME=Qwen4-35B-A3B-GGUF
+
+PIPER_VOICES_DIR=~/piper-voices
+PIPER_VOICE_FILENAME="${PIPER_VOICES_DIR}/fr_FR-upmc-medium.onnx"
+PIPER_VOICE_JSON_FILENAME="${PIPER_VOICE_FILENAME}.json"
+
+# record for 5 secs (48kHz*5)
+pw-cat --record ${TEMP_INPUT} --sample-count 240000
+
+# transcribe to text
+DICTATED_TEXT=$(curl ${BASE_URL}/audio/transcriptions -F "model=${STT_MODEL_NAME}" -F "file=@${TEMP_INPUT}" \
+    | jq -r '.text' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+
+echo "[voicechat $(date --rfc-3339 seconds)] transcribed text: ${DICTATED_TEXT}"
+
+# construct JSON with system prompt and the transcribed text
+jq --null-input --arg model "${BRAIN_MODEL_NAME}" --arg prompt "${DICTATED_TEXT}" \
+'{ model: $model, messages:
+  [
+    { role: "developer", content: "You are a chatbot. What you output is played as audio to the user, and hence has to be very short: maximum 2 sentences. Do not ask a question after answering, focus on the answer itself only, do not output anything else." },
+    { role: "user", content: $prompt }
+]}' > "${TEMP_PROMPT}"
+
+# call LLM for the answer
+ANSWER=$(curl ${BASE_URL}/chat/completions --json "@${TEMP_PROMPT}" | jq -r '.choices[].message.content')
+echo "[voicechat $(date --rfc-3339 seconds)] answer: ${ANSWER}"
+
+# read it back to the user
+echo "${ANSWER}" | piper -m ${PIPER_VOICE_FILENAME} -c ${PIPER_VOICE_JSON_FILENAME}

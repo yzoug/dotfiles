@@ -141,9 +141,6 @@ bindsym $mod+Shift+space floating toggle
 # Swap focus between the tiling area and the floating area
 bindsym $mod+Alt+space focus mode_toggle
 
-# Move focus to the parent container
-bindsym $mod+a focus parent
-
 #
 # Scratchpad:
 #
@@ -185,13 +182,10 @@ bindsym $mod+x exec lockscreen.sh
 # btop
 bindsym $mod+g exec $term -e btop
 
-# nvtop
-bindsym $mod+Shift+g exec $term -e nvtop
-
 # thunar
 bindsym $mod+e exec thunar
 
-# Navidrome
+# Feishin/Navidrome
 bindsym $mod+b exec "swaymsg workspace number 9 && notify-send -i /usr/share/icons/breeze-dark/emblems/16/emblem-music-symbolic.svg 'Music keymap pressed' 'Launching feishin...' && feishin"
 
 # Obsidian
@@ -199,6 +193,9 @@ bindsym $mod+n exec "swaymsg workspace number 5 && notify-send -i /usr/share/pix
 
 # Proton Mail
 bindsym $mod+m exec "swaymsg workspace number 4 && notify-send -i /usr/share/proton-mail/proton-spinner.svg 'Mail keymap pressed' 'Launching Proton Mail...' && proton-mail"
+
+# Homemade LLM voicechat
+bindsym $mod+a exec "notify-send -i /usr/share/icons/breeze-dark/emblems/16/emblem-information.svg 'Voicechat keymap pressed' --expire-time 5000 'Listening...' && voicechat"
 
 # Screenshots
 bindsym Print exec SCREENSHOT_MODE=normal screenshot.sh
@@ -278,14 +275,12 @@ assign [app_id="slack"] workspace number 8
 assign [app_id="feishin"] workspace number 9
 assign [class="Audacious"] workspace number 9
 assign [app_id="deezer-desktop"] workspace number 9
+assign [class="flex-launcher"] workspace number 10
 
 ## Startup execs
 #
 # Autotiling (https://github.com/nwg-piotr/autotiling)
 exec_always autotiling
-# Save clipboard history with cliphist
-# I no longer want this, but could in the future
-#exec_always wl-paste --watch cliphist store
 
 # Start vicinae, my menu
 exec vicinae server
